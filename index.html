@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 5 – English Game</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',sans-serif;background:#f0f4f8;min-height:100vh}
+  header{background:#cc0000;color:#fff;text-align:center;padding:18px 10px 14px}
+  header h1{font-size:1.6em;letter-spacing:1px}
+  header p{font-size:.85em;opacity:.85;margin-top:4px}
+
+  /* MENU */
+  #menu{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px 20px;max-width:700px;margin:0 auto}
+  .menu-btn{border:none;border-radius:14px;padding:22px 16px;cursor:pointer;color:#fff;font-size:1em;font-weight:700;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+  .menu-btn:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.2)}
+  .menu-btn span{display:block;font-size:1.8em;margin-bottom:6px}
+  .menu-btn.vocab{background:linear-gradient(135deg,#e74c3c,#c0392b)}
+  .menu-btn.can{background:linear-gradient(135deg,#2980b9,#1a5276)}
+  .menu-btn.adj{background:linear-gradient(135deg,#148f77,#0e6655)}
+  .menu-btn.irr{background:linear-gradient(135deg,#e67e22,#ca6f1e)}
+  .menu-btn.mix{background:linear-gradient(135deg,#8e44ad,#6c3483);grid-column:1/-1}
+
+  /* GAME SCREEN */
+  #game{display:none;max-width:700px;margin:0 auto;padding:16px 20px}
+  .top-bar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  #back-btn{background:#fff;border:2px solid #cc0000;color:#cc0000;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:700;font-size:.9em}
+  #section-title{flex:1;font-weight:700;font-size:1.1em;color:#333}
+  #score-box{background:#fff;border-radius:8px;padding:6px 14px;font-weight:700;font-size:.9em;color:#333;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+
+  #progress-bar{background:#ddd;border-radius:99px;height:8px;margin-bottom:18px;overflow:hidden}
+  #progress-fill{height:100%;border-radius:99px;background:#cc0000;transition:width .4s}
+
+  #question-card{background:#fff;border-radius:16px;padding:24px 22px;box-shadow:0 4px 16px rgba(0,0,0,.1);margin-bottom:16px}
+  #q-label{font-size:.78em;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#888;margin-bottom:8px}
+  #q-text{font-size:1.15em;color:#222;line-height:1.5}
+
+  #options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .opt-btn{background:#f7f9fc;border:2px solid #dde3ec;border-radius:10px;padding:12px 10px;cursor:pointer;font-size:.95em;color:#333;transition:all .15s;text-align:center}
+  .opt-btn:hover:not(:disabled){background:#eaf0fb;border-color:#2980b9}
+  .opt-btn.correct{background:#d5f5e3;border-color:#27ae60;color:#1e8449;font-weight:700}
+  .opt-btn.wrong{background:#fadbd8;border-color:#e74c3c;color:#c0392b}
+  .opt-btn:disabled{cursor:default}
+
+  #feedback{min-height:36px;text-align:center;font-weight:700;font-size:1em;margin-bottom:4px}
+  #feedback.ok{color:#27ae60} #feedback.no{color:#e74c3c}
+
+  #next-btn{display:none;width:100%;background:#cc0000;color:#fff;border:none;border-radius:10px;padding:13px;font-size:1em;font-weight:700;cursor:pointer}
+  #next-btn:hover{background:#a30000}
+
+  /* RESULTS */
+  #results{display:none;max-width:700px;margin:0 auto;padding:24px 20px;text-align:center}
+  #results h2{font-size:1.8em;color:#333;margin-bottom:8px}
+  #results .big{font-size:3.5em;font-weight:900;margin:16px 0}
+  #results p{color:#555;margin-bottom:20px;font-size:1em}
+  .stars{font-size:2.5em;margin-bottom:10px}
+  #results .btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .res-btn{border:none;border-radius:10px;padding:12px 24px;font-size:1em;font-weight:700;cursor:pointer;color:#fff}
+  .res-btn.retry{background:#cc0000} .res-btn.home{background:#555}
+
+  @media(max-width:480px){
+    #menu{grid-template-columns:1fr}
+    .menu-btn.mix{grid-column:1}
+    #options{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎮 Unit 5 – English Game</h1>
+  <p>2º E.S.O. · Colegio Santísima Trinidad</p>
+</header>
+
+<div id="menu">
+  <button class="menu-btn vocab" onclick="startSection('vocab')"><span>📚</span>Vocabulary</button>
+  <button class="menu-btn can" onclick="startSection('can')"><span>💬</span>Can & Could</button>
+  <button class="menu-btn adj" onclick="startSection('adj')"><span>📊</span>Comparatives & Superlatives</button>
+  <button class="menu-btn irr" onclick="startSection('irr')"><span>🔀</span>Irregular Verbs</button>
+  <button class="menu-btn mix" onclick="startSection('mix')"><span>🌀</span>Mix – All Questions!</button>
+</div>
+
+<div id="game">
+  <div class="top-bar">
+    <button id="back-btn" onclick="showMenu()">← Menu</button>
+    <div id="section-title"></div>
+    <div id="score-box">⭐ <span id="score">0</span></div>
+  </div>
+  <div id="progress-bar"><div id="progress-fill" style="width:0%"></div></div>
+  <div id="question-card">
+    <div id="q-label"></div>
+    <div id="q-text"></div>
+  </div>
+  <div id="options"></div>
+  <div id="feedback"></div>
+  <button id="next-btn" onclick="nextQ()">Next →</button>
+</div>
+
+<div id="results">
+  <div class="stars" id="stars"></div>
+  <h2>Results</h2>
+  <div class="big" id="final-score"></div>
+  <p id="final-msg"></p>
+  <div class="btn-row">
+    <button class="res-btn retry" onclick="retrySection()">🔁 Play Again</button>
+    <button class="res-btn home" onclick="showMenu()">🏠 Menu</button>
+  </div>
+</div>
+
+<script>
+const SECTIONS = {
+  vocab: {
+    title: '📚 Vocabulary',
+    color: '#e74c3c',
+    qs: [
+      {q:'What does "ears" mean in Spanish?', a:'orejas', w:['boca','nariz','lengua']},
+      {q:'What does "hearing" mean?', a:'oído', w:['vista','tacto','olfato']},
+      {q:'What does "smooth" mean?', a:'liso/a', w:['suave','dulce','duro/a']},
+      {q:'What does "stare" mean?', a:'mirar fijamente', w:['tocar','oler','probar']},
+      {q:'What does "taste" mean?', a:'gusto / probar', w:['tacto / tocar','oír / escuchar','ver / mirar']},
+      {q:'What does "touch" mean?', a:'tacto / tocar', w:['gusto / probar','olor / oler','vista / ver']},
+      {q:'What does "voice" mean?', a:'voz', w:['lengua','oído','nariz']},
+      {q:'What does "sweet" mean?', a:'dulce', w:['suave','liso/a','amargo/a']},
+      {q:'What does "soft" mean?', a:'suave', w:['duro/a','liso/a','dulce']},
+      {q:'What does "sight" mean?', a:'vista', w:['oído','tacto','olfato']},
+      {q:'What does "tongue" mean?', a:'lengua', w:['boca','labio','diente']},
+      {q:'What does "pattern" mean?', a:'diseño', w:['patrón','modelo','figura']},
+      {q:'What does "avoid" mean?', a:'evitar', w:['recoger','competir','controlar']},
+      {q:'What does "beat" mean?', a:'ganar', w:['recoger','continuar','equilibrar']},
+      {q:'What does "collect" mean?', a:'recoger', w:['ganar','controlar','evitar']},
+      {q:'What does "compete" mean?', a:'competir', w:['continuar','solucionar','reconocer']},
+      {q:'What does "solve" mean?', a:'solucionar', w:['reconocer','preocuparse','herir']},
+      {q:'What does "hurt" mean?', a:'herir', w:['solucionar','evitar','ganar']},
+      {q:'What does "recognize" mean?', a:'reconocer', w:['desagradar','preocuparse','controlar']},
+      {q:'What does "strategy" mean?', a:'estrategia', w:['velocidad','paciencia','memoria']},
+      {q:'What does "luck" mean?', a:'suerte', w:['velocidad','memoria','paciencia']},
+      {q:'What does "patience" mean?', a:'paciencia', w:['suerte','memoria','estrategia']},
+      {q:'What does "knowledge" mean?', a:'conocimientos', w:['vocabulario','imaginación','pensamiento']},
+      {q:'What does "speed" mean?', a:'velocidad', w:['estrategia','suerte','paciencia']},
+      {q:'What does "imagination" mean?', a:'imaginación', w:['conocimientos','vocabulario','memoria']},
+      {q:'What type of game is a "board game"?', a:'juego de mesa', w:['juego de cartas','juego de palabras','juego de rol']},
+      {q:'What does "word game" mean?', a:'juego de palabras', w:['juego de mesa','juego de cartas','juego de rol']},
+      {q:'What does "memory" mean?', a:'memoria', w:['paciencia','estrategia','imaginación']},
+      {q:'"Smell" can be a noun AND a verb. What does it mean?', a:'olor / oler', w:['gusto / probar','tacto / tocar','vista / ver']},
+      {q:'Which word means "equilibrar"?', a:'balance', w:['beat','collect','avoid']},
+    ]
+  },
+  can: {
+    title: '💬 Can & Could',
+    color: '#2980b9',
+    qs: [
+      {q:'Choose the correct sentence:', a:'She can swim very well.', w:['She cans swim very well.','She does can swim.','She can to swim very well.']},
+      {q:'Which is the correct negative form?', a:"I can't drive.", w:["I don't can drive.","I am not can drive.","I cann't drive."]},
+      {q:'Which sentence expresses PAST ability?', a:'He could read when he was five.', w:['He can read when he was five.','He could reads when he was five.','He cans read when he was five.']},
+      {q:'Choose the correct question:', a:'Can you swim?', w:['Do you can swim?','Are you can swim?','Can you to swim?']},
+      {q:'What is the correct short answer to "Can she dance?"', a:'Yes, she can.', w:['Yes, she cans.','Yes, she could.','Yes, she does.']},
+      {q:'Choose the correct negative PAST form:', a:"I couldn't ride a bike.", w:["I can't ride a bike.","I didn't could ride a bike.","I not could ride a bike."]},
+      {q:'Which sentence uses CAN correctly?', a:'They can cook Italian food.', w:['They can cooks Italian food.','They cans cook Italian food.','They can to cook Italian food.']},
+      {q:'What does CAN express?', a:'Ability or permission now (present)', w:['Ability or permission in the past','Obligation in the present','Future possibility']},
+      {q:'What does COULD express?', a:'Ability or permission before (past)', w:['Ability in the present','Obligation in the past','Future permission']},
+      {q:'Choose the correct COULD question:', a:'Could you swim when you were six?', w:['Could you swam when you were six?','Did you could swim when you were six?','You could swim when you were six?']},
+      {q:'Which is the correct short answer to "Could he drive?"', a:'No, he couldn\'t.', w:["No, he can't.","No, he didn't.","No, he couln't."]},
+      {q:'Fill in: "_____ you help me, please?"', a:'Could', w:['Would you like','Are','Do']},
+      {q:'Which sentence is WRONG?', a:'Do you can play guitar?', w:['Can you play guitar?','Could she sing when she was young?','They can\'t speak French.']},
+      {q:'Fill in: "I _____ speak English well when I was ten."', a:'could', w:['can','cans','am able']},
+      {q:'Fill in: "She _____ understand the question."', a:"can't", w:["doesn't can","isn't can","not can"]},
+      {q:'CAN + verb: which is correct?', a:'I can run fast.', w:['I can to run fast.','I can running fast.','I cans run fast.']},
+      {q:'Which sentence talks about a PRESENT ability?', a:'My brother can play the piano.', w:['My brother could play the piano.','My brother could to play the piano.','My brother cans play the piano.']},
+      {q:'"I could read when I was five." When did this happen?', a:'In the past', w:['Now','In the future','Every day']},
+      {q:'Choose the correct sentence:', a:"We couldn't find the keys.", w:["We didn't could find the keys.","We can't find the keys yesterday.","We couldn't found the keys."]},
+      {q:'What rule is IMPORTANT with can/could?', a:'Do NOT use do/does with can/could', w:['Always add -s with he/she/it','Use to after can','Use did in questions']},
+    ]
+  },
+  adj: {
+    title: '📊 Comparatives & Superlatives',
+    color: '#148f77',
+    qs: [
+      {q:'What is the comparative of "fast"?', a:'faster', w:['more fast','fastest','fastly']},
+      {q:'What is the superlative of "fast"?', a:'the fastest', w:['more fast','faster','the most fast']},
+      {q:'What is the comparative of "late"?', a:'later', w:['more late','latest','latelier']},
+      {q:'What is the superlative of "late"?', a:'the latest', w:['more late','later','the most late']},
+      {q:'What is the comparative of "quickly"?', a:'more quickly', w:['quicklier','quickliest','the most quickly']},
+      {q:'What is the superlative of "quickly"?', a:'the most quickly', w:['more quickly','quickliest','the quickest']},
+      {q:'What is the comparative of "well"?', a:'better', w:['more well','gooder','weller']},
+      {q:'What is the superlative of "well"?', a:'the best', w:['the most well','the better','the goodest']},
+      {q:'What is the comparative of "badly"?', a:'worse', w:['more badly','badlier','badder']},
+      {q:'What is the superlative of "badly"?', a:'the worst', w:['the most badly','the badliest','the badder']},
+      {q:'What is the comparative of "far"?', a:'farther / further', w:['more far','the farthest','farer']},
+      {q:'What is the superlative of "far"?', a:'the farthest / the furthest', w:['more far','farther','the most far']},
+      {q:'Choose the correct comparative sentence:', a:'Simon walks faster than Toby.', w:['Simon walks more fast than Toby.','Simon walks the fastest than Toby.','Simon walks fastly than Toby.']},
+      {q:'Choose the correct superlative sentence:', a:'Simon walks the fastest.', w:['Simon walks more fast.','Simon walks faster.','Simon walks the most fast.']},
+      {q:'Which word uses "more/most" for comparative/superlative?', a:'quickly', w:['fast','late','hard']},
+      {q:'"Well" is an IRREGULAR adverb. Its comparative is:', a:'better', w:['weller','more well','gooder']},
+      {q:'With uncountable nouns, the comparative is:', a:'less', w:['fewer','lesser','more little']},
+      {q:'With uncountable nouns, the superlative is:', a:'the least', w:['the fewest','the less','the most little']},
+      {q:'With plural countable nouns, the comparative is:', a:'fewer', w:['less','littler','more few']},
+      {q:'With plural countable nouns, the superlative is:', a:'the fewest', w:['the least','the fewer','the most few']},
+      {q:'"She speaks English _____ than her sister." (well)', a:'better', w:['more well','gooder','weller']},
+      {q:'"He runs _____ in the team." (fast)', a:'the fastest', w:['the most fast','faster','more fast']},
+      {q:'"beautifully" → comparative:', a:'more beautifully', w:['beautifullier','the most beautifully','beautifuller']},
+      {q:'Which is correct?', a:'I have fewer friends than you.', w:['I have less friends than you.','I have fewest friends than you.','I have littler friends than you.']},
+      {q:'"hard" → comparative:', a:'harder', w:['more hard','the hardest','hardlier']},
+    ]
+  },
+  irr: {
+    title: '🔀 Irregular Verbs',
+    color: '#e67e22',
+    qs: [
+      {q:'Past simple of "tell":', a:'told', w:['telled','telld','tolled']},
+      {q:'Past participle of "tell":', a:'told', w:['telled','telling','tolled']},
+      {q:'Past simple of "think":', a:'thought', w:['thinked','thunk','thinkt']},
+      {q:'Past participle of "think":', a:'thought', w:['thinked','thinking','thunk']},
+      {q:'Past simple of "throw":', a:'threw', w:['throwed','thrown','throwt']},
+      {q:'Past participle of "throw":', a:'thrown', w:['threw','throwed','throwt']},
+      {q:'Past simple of "understand":', a:'understood', w:['understanded','understandd','understood']},
+      {q:'Past participle of "understand":', a:'understood', w:['understanded','understandd','understanding']},
+      {q:'Past simple of "wake":', a:'woke', w:['waked','waken','woke up']},
+      {q:'Past participle of "wake":', a:'woken', w:['woke','waked','waking']},
+      {q:'Past simple of "wear":', a:'wore', w:['weared','worn','wored']},
+      {q:'Past participle of "wear":', a:'worn', w:['wore','weared','wearing']},
+      {q:'Past simple of "win":', a:'won', w:['winned','wined','wun']},
+      {q:'Past participle of "win":', a:'won', w:['winned','wined','winning']},
+      {q:'Past simple of "write":', a:'wrote', w:['writed','written','writ']},
+      {q:'Past participle of "write":', a:'written', w:['wrote','writed','writing']},
+      {q:'"I _____ him the truth." (tell – past)', a:'told', w:['telled','told to','telld']},
+      {q:'"She _____ about it for hours." (think – past)', a:'thought', w:['thinked','thunk','thinking']},
+      {q:'"He _____ the ball over the fence." (throw – past)', a:'threw', w:['throwed','thrown','throw']},
+      {q:'"They _____ the game." (win – past)', a:'won', w:['winned','wined','win']},
+      {q:'"I _____ my favourite jeans." (wear – past)', a:'wore', w:['weared','worn','wear']},
+      {q:'"She _____ up late." (wake – past)', a:'woke', w:['waked','woken','wake']},
+      {q:'"He _____ a letter to his friend." (write – past)', a:'wrote', w:['writed','written','write']},
+      {q:'"I have _____ my essay." (write – past participle)', a:'written', w:['wrote','writed','writing']},
+      {q:'"Have you ever _____ a marathon?" (win)', a:'won', w:['win','winned','wined']},
+      {q:'Which verb means "decir"?', a:'tell', w:['think','throw','wear']},
+      {q:'Which verb means "lanzar"?', a:'throw', w:['wear','wake','write']},
+      {q:'Which verb means "llevar puesto"?', a:'wear', w:['win','tell','throw']},
+      {q:'Which verb means "entender"?', a:'understand', w:['think','wake','write']},
+      {q:'"I have _____ the whole story." (understand)', a:'understood', w:['understanded','understandd','understanding']},
+    ]
+  }
+};
+
+// Mix = all questions combined
+SECTIONS.mix = {
+  title: '🌀 Mix – All Questions!',
+  color: '#8e44ad',
+  qs: []
+};
+['vocab','can','adj','irr'].forEach(k => {
+  SECTIONS[k].qs.forEach(q => SECTIONS.mix.qs.push({...q, _src: k}));
+});
+
+let currentSection, shuffledQs, qIndex, score, answered;
+
+function shuffle(arr){
+  let a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function startSection(key){
+  currentSection = key;
+  shuffledQs = shuffle(SECTIONS[key].qs);
+  qIndex = 0; score = 0; answered = false;
+  document.getElementById('menu').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('game').style.display = 'block';
+  document.getElementById('section-title').textContent = SECTIONS[key].title;
+  document.getElementById('score').textContent = 0;
+  document.getElementById('progress-fill').style.background = SECTIONS[key].color;
+  renderQ();
+}
+
+function renderQ(){
+  answered = false;
+  const q = shuffledQs[qIndex];
+  const total = shuffledQs.length;
+  document.getElementById('progress-fill').style.width = (qIndex/total*100)+'%';
+  document.getElementById('q-label').textContent = `Question ${qIndex+1} of ${total}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = '';
+  document.getElementById('next-btn').style.display = 'none';
+
+  const opts = shuffle([q.a, ...q.w]);
+  const container = document.getElementById('options');
+  container.innerHTML = '';
+  opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = opt;
+    btn.onclick = () => checkAnswer(btn, opt, q.a);
+    container.appendChild(btn);
+  });
+}
+
+function checkAnswer(btn, chosen, correct){
+  if(answered) return;
+  answered = true;
+  const allBtns = document.querySelectorAll('.opt-btn');
+  allBtns.forEach(b => {
+    b.disabled = true;
+    if(b.textContent === correct) b.classList.add('correct');
+  });
+  const fb = document.getElementById('feedback');
+  if(chosen === correct){
+    score++;
+    document.getElementById('score').textContent = score;
+    btn.classList.add('correct');
+    fb.textContent = '✅ Correct! Well done!';
+    fb.className = 'ok';
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent = `❌ Wrong! The answer is: "${correct}"`;
+    fb.className = 'no';
+  }
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function nextQ(){
+  qIndex++;
+  if(qIndex >= shuffledQs.length) showResults();
+  else renderQ();
+}
+
+function showResults(){
+  document.getElementById('game').style.display = 'none';
+  const res = document.getElementById('results');
+  res.style.display = 'block';
+  const total = shuffledQs.length;
+  const pct = score/total;
+  document.getElementById('final-score').textContent = score + ' / ' + total;
+  let stars = pct >= .9 ? '⭐⭐⭐' : pct >= .6 ? '⭐⭐' : '⭐';
+  let msg = pct >= .9 ? '🎉 Excellent! You know your English!' : pct >= .6 ? '👍 Good job! Keep practising!' : '📖 Study more and try again!';
+  document.getElementById('stars').textContent = stars;
+  document.getElementById('final-msg').textContent = msg;
+  document.getElementById('final-score').style.color = SECTIONS[currentSection].color;
+}
+
+function retrySection(){ startSection(currentSection); }
+
+function showMenu(){
+  document.getElementById('game').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('menu').style.display = 'grid';
+}
+</script>
+</body>
+</html>
